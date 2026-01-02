@@ -1,0 +1,42 @@
+services:
+  # API Service
+  booklib:
+    build: .
+    container_name: booklib_api
+    ports:
+      - "8000:8000"
+    environment:
+      - WP_SECRET_KEY=dev_secret_key
+      - R2_ENDPOINT_URL=http://localstack:4566
+      - R2_ACCESS_KEY=test
+      - R2_SECRET_KEY=test
+      - R2_BUCKET_NAME=books
+      - AWS_DEFAULT_REGION=us-east-1
+    depends_on:
+      localstack:
+        condition: service_healthy
+    networks:
+      - booklib-dev-net
+
+  # LocalStack for local S3 simulation
+  localstack:
+    image: localstack/localstack:latest
+    container_name: booklib_localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3
+      - DEBUG=1
+      - HOSTNAME_EXTERNAL=localhost
+    healthcheck:
+      test: ["CMD", "awslocal", "s3", "ls"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - booklib-dev-net
+
+networks:
+  booklib-dev-net:
+    driver: bridge
