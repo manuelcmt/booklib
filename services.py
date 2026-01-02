@@ -69,6 +69,15 @@ class BookService:
             ExpiresIn=config.presigned_url_expiry_seconds
         )
         
+        # Replace internal endpoint with public endpoint if configured
+        # This is necessary for Docker environments where the internal hostname
+        # (e.g., 'localstack') is not accessible from outside the Docker network
+        if config.r2_public_endpoint_url and config.r2_endpoint_url in presigned_url:
+            presigned_url = presigned_url.replace(
+                config.r2_endpoint_url,
+                config.r2_public_endpoint_url
+            )
+        
         return presigned_url, file_key
     
     @staticmethod

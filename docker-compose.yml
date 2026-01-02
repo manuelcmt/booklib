@@ -8,6 +8,7 @@ services:
     environment:
       - WP_SECRET_KEY=dev_secret_key
       - R2_ENDPOINT_URL=http://localstack:4566
+      - R2_PUBLIC_ENDPOINT_URL=http://localhost:4566
       - R2_ACCESS_KEY=test
       - R2_SECRET_KEY=test
       - R2_BUCKET_NAME=books

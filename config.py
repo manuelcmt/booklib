@@ -26,6 +26,7 @@ class Config:
     jwt_algorithm: str = "HS256"
     aws_default_region: str = "auto"
     presigned_url_expiry_seconds: int = 3600  # 1 hour
+    r2_public_endpoint_url: str = None  # Optional: Public-facing endpoint for presigned URLs
     
     @classmethod
     def from_env(cls) -> "Config":
@@ -54,6 +55,7 @@ class Config:
             r2_secret_key=os.getenv("R2_SECRET_KEY"),
             r2_bucket_name=os.getenv("R2_BUCKET_NAME"),
             aws_default_region=os.getenv("AWS_DEFAULT_REGION", "auto"),
+            r2_public_endpoint_url=os.getenv("R2_PUBLIC_ENDPOINT_URL"),
         )
 
 

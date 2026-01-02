@@ -30,7 +30,8 @@ from datetime import datetime, timedelta
 token = jwt.encode({
     "sub": "test-user-123",
     "pid": "TEST-AVAILABLE-001",
-    "exp": datetime.utcnow() + timedelta(minutes=5)
+    "exp": datetime.utcnow() + timedelta(minutes=5),
+    "iat": datetime.utcnow()
 }, "dev_secret_key", algorithm="HS256")
 
 print(token)
@@ -55,7 +56,8 @@ from datetime import datetime, timedelta
 token = jwt.encode({
     "sub": "test-user-456",
     "pid": "TEST-PREORDER-001",
-    "exp": datetime.utcnow() + timedelta(minutes=5)
+    "exp": datetime.utcnow() + timedelta(minutes=5),
+    "iat": datetime.utcnow()
 }, "dev_secret_key", algorithm="HS256")
 
 print(token)
@@ -196,8 +198,9 @@ from datetime import datetime, timedelta
 
 token = jwt.encode({
     "sub": "test-user",
-    "pid": "CUSTOM-BOOK-999",
-    "exp": datetime.utcnow() + timedelta(minutes=5)
+    "pid": "978-1-961788-38-1",
+    "exp": datetime.utcnow() + timedelta(minutes=5),
+    "iat": datetime.utcnow()
 }, "dev_secret_key", algorithm="HS256")
 
 print(f"http://localhost:8000/secure-download?token={token}")
@@ -226,7 +229,8 @@ def create_token(user_id, product_id):
     return jwt.encode({
         "sub": user_id,
         "pid": product_id,
-        "exp": datetime.utcnow() + timedelta(minutes=5)
+        "exp": datetime.utcnow() + timedelta(minutes=5),
+        "iat": datetime.utcnow()
     }, JWT_SECRET, algorithm="HS256")
 
 # Test available book
