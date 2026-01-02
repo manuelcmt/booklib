@@ -3,3 +3,4 @@ uvicorn[standard]
 pyjwt
 boto3
 pydantic
+psycopg2-binary
