@@ -33,10 +33,11 @@ CREATE TRIGGER update_digital_assets_updated_at
     EXECUTE FUNCTION update_updated_at_column();
 
 -- Insert sample data for development
+-- Note: These are placeholder entries. Upload actual files via admin API or S3
 INSERT INTO digital_assets (product_id, file_key, title, release_date, active) 
 VALUES 
-    ('978-1-961788-38-1', 'TheAbandonedReincarnationSageVol02.epub', 'The Abandoned Reincarnation Sage Vol 02', NOW() - INTERVAL '1 day', true),
-    ('978-1-234567-89-0', 'MyNewBook.epub', 'My New Book (Pre-order)', NOW() + INTERVAL '30 days', true)
+    ('TEST-AVAILABLE-001', 'available-book.txt', 'Test Book - Available Now', NOW() - INTERVAL '1 day', true),
+    ('TEST-PREORDER-001', 'preorder-book.txt', 'Test Book - Pre-order', NOW() + INTERVAL '30 days', true)
 ON CONFLICT (product_id) DO NOTHING;
 
 -- Display inserted data

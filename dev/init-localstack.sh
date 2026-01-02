@@ -20,29 +20,54 @@ else
   echo "ℹ️  Bucket 'books' already exists"
 fi
 
-# Create test EPUB file
-echo "Creating test EPUB file..."
+# Create test files for both use cases
+echo "Creating test files..."
 mkdir -p /tmp/books
 
-cat > /tmp/books/TheAbandonedReincarnationSageVol02.epub << 'TESTFILE'
-This is a test EPUB file for the Booklib Download Manager.
+# Available book test file
+cat > /tmp/books/available-book.txt << 'TESTFILE'
+======================================
+Test Book - Available Now
+======================================
 
-In a real scenario, this would be a properly formatted EPUB with:
-- mimetype
-- META-INF/container.xml
-- OEBPS/ directory structure
-- Content files
+Product ID: TEST-AVAILABLE-001
+Status: Available for immediate download
+File Type: Text file for testing
 
-For now, this placeholder allows testing the download mechanism.
+This is a generic test file that represents a book
+that is currently available for download.
 
-Title: The Abandoned Reincarnation Sage Vol. 02
-ISBN: 978-1-961788-38-1
+You can upload actual files via:
+1. Postman to admin API endpoints
+2. Direct S3/R2 upload with matching file_key
+
+Generated: $(date)
 TESTFILE
 
-# Upload test file to S3
-echo "Uploading test EPUB file to S3..."
-awslocal s3 cp /tmp/books/TheAbandonedReincarnationSageVol02.epub \
-  s3://books/TheAbandonedReincarnationSageVol02.epub
+# Pre-order book test file
+cat > /tmp/books/preorder-book.txt << 'TESTFILE'
+======================================
+Test Book - Pre-order
+======================================
+
+Product ID: TEST-PREORDER-001
+Status: Pre-order (not yet released)
+File Type: Text file for testing
+
+This is a generic test file that represents a book
+that is on pre-order and not yet available.
+
+You can upload actual files via:
+1. Postman to admin API endpoints
+2. Direct S3/R2 upload with matching file_key
+
+Generated: $(date)
+TESTFILE
+
+# Upload test files to S3
+echo "Uploading test files to S3..."
+awslocal s3 cp /tmp/books/available-book.txt s3://books/available-book.txt
+awslocal s3 cp /tmp/books/preorder-book.txt s3://books/preorder-book.txt
 
 # Verify bucket contents
 echo "Verifying bucket contents..."
