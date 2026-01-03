@@ -74,7 +74,27 @@ GET http://localhost:8000/secure-download?token={YOUR_TOKEN}
 
 ## Postman Collections
 
-### Admin API - Register New Book
+### Admin API - Upload Book (Simplified - Recommended!) 🆕
+
+**POST** `http://localhost:8000/admin/upload`
+
+**Headers:**
+```
+X-API-Key: dev_admin_key_change_in_production
+```
+
+**Body (form-data):**
+- `file`: (Select file from your computer)
+- `product_id`: MY-BOOK-001
+- `title`: My Custom Book
+- `release_date`: (optional, ISO format like 2026-02-15T00:00:00)
+- `active`: true
+
+**This uploads the file to S3 AND registers it in the database in ONE step!**
+
+---
+
+### Admin API - Register New Book (Manual)
 
 **POST** `http://localhost:8000/admin/books`
 
@@ -95,7 +115,7 @@ Content-Type: application/json
 }
 ```
 
-**Note**: You need to upload `my-custom-book.pdf` to S3 separately!
+**Note**: You need to upload `my-custom-book.pdf` to S3 separately! Use the `/admin/upload` endpoint instead for a simpler workflow.
 
 ---
 

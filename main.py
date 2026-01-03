@@ -1,9 +1,9 @@
 """Main FastAPI application."""
 import logging
-from typing import List
+from typing import List, Optional
 
 import jwt
-from fastapi import FastAPI, HTTPException, Query, Header, Depends
+from fastapi import FastAPI, HTTPException, Query, Header, Depends, UploadFile, File, Form
 from fastapi.responses import JSONResponse
 import psycopg2
 
@@ -128,6 +128,58 @@ def generate_download_link(token: str = Query(..., description="JWT Token from W
 
 
 # --- ADMIN ENDPOINTS ---
+
+@app.post("/admin/upload", response_model=BookResponse, tags=["Admin"])
+async def upload_book(
+    file: UploadFile = File(..., description="Book file to upload"),
+    product_id: str = Form(..., description="Product/ISBN identifier"),
+    title: Optional[str] = Form(None, description="Book title"),
+    release_date: Optional[str] = Form(None, description="Release date (ISO format)"),
+    active: bool = Form(True, description="Whether the book is active"),
+    _: bool = Depends(verify_admin_api_key)
+):
+    """
+    Upload a book file and register it in one step.
+    
+    This endpoint handles both:
+    1. Uploading the file to S3/R2
+    2. Registering the book in the database
+    
+    Requires X-API-Key header for authentication.
+    """
+    try:
+        # Generate file key from filename
+        file_key = file.filename
+        
+        # Upload file to S3
+        logger.info(f"Uploading file {file_key} to S3...")
+        await book_service.upload_file(file, file_key)
+        
+        # Parse release_date if provided
+        parsed_release_date = None
+        if release_date:
+            from datetime import datetime
+            parsed_release_date = datetime.fromisoformat(release_date.replace('Z', '+00:00'))
+        
+        # Register in database
+        result = book_repository.create(
+            product_id=product_id,
+            file_key=file_key,
+            title=title or file.filename,
+            release_date=parsed_release_date,
+            active=active
+        )
+        
+        logger.info(f"Successfully uploaded and registered book: {product_id}")
+        return BookResponse(**result)
+    
+    except psycopg2.IntegrityError:
+        raise HTTPException(status_code=400, detail="Book with this product_id already exists")
+    
+    except Exception as e:
+        logger.error(f"Error uploading book: {str(e)}", exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Error uploading book: {str(e)}")
+
 
 @app.post("/admin/books", response_model=BookResponse, tags=["Admin"])
 def register_book(book: BookCreate, _: bool = Depends(verify_admin_api_key)):

@@ -35,6 +35,25 @@ class BookService:
             region_name=config.aws_default_region
         )
     
+    async def upload_file(self, file, file_key: str) -> None:
+        """
+        Upload a file to S3/R2.
+        
+        Args:
+            file: UploadFile object from FastAPI
+            file_key: The S3 object key (file path)
+        """
+        # Read file content
+        content = await file.read()
+        
+        # Upload to S3
+        self.s3_client.put_object(
+            Bucket=config.r2_bucket_name,
+            Key=file_key,
+            Body=content,
+            ContentType=file.content_type or 'application/octet-stream'
+        )
+    
     def generate_download_url(self, product_id: str, user_id: str) -> Tuple[str, str]:
         """
         Generate a presigned download URL for a book.
